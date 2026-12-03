@@ -4,161 +4,109 @@ A small student model can learn from a big teacher model. The teacher gives soft
 setting called temperature decides how soft they are. This study asks one question. When you
 raise the temperature, what happens to the student?
 
-In this run the student got steadily worse as the temperature went up. Best validation accuracy
-fell from 91.63 percent at temperature 1 to 86.31 percent at temperature 8. Then the student
-broke. From the third epoch at temperature 8 onward it predicted one class for every review and
-sat at 49.50 percent.
+This started as a summer 2024 PURE research award project at the University of Calgary, in the
+Calgary Machine Learning Lab with Prof Yani Ioannou. A reread of the code in 2026 showed it did
+not test what it was meant to test, so the study was run again the right way, on a smaller
+scale. The 2024 code and its numbers stay unchanged in `original_2024/`.
 
-This was a summer 2024 PURE research award project at the University of Calgary, in the Calgary
-Machine Learning Lab with Prof Yani Ioannou.
+![test accuracy by temperature](results/test_accuracy.png)
 
-![temperature 1](figures/DistilBert_KD_metrics_over_epochs_T1.png)
+## What the 2024 code got wrong
 
-## Data
+**The teacher was never trained.** `original_2024/src/Movie.py` loads BERT straight from
+`bert-base-uncased`, with a new classification head that starts random, and never fine tunes
+it. The student was learning from a teacher that knew nothing about movie reviews.
 
-**Movie reviews with context drift** from Arize AI
-([arize-ai/movie_reviews_with_context_drift](https://huggingface.co/datasets/arize-ai/movie_reviews_with_context_drift)).
-Each review has a positive or negative label, plus an age and a gender field. The notebook run
-split it into 28,055 training, 6,012 validation and 6,012 test reviews. The distillation script
-`src/Movie.py` makes its own split, 60 percent train, 20 percent validation and 20 percent test,
-with seed 42. Both put the age and gender into the text the model reads.
+**All eleven temperatures shared one student.** The student and its optimizer were made once,
+before the loop over temperatures. Temperature 2 picked up where temperature 1 ended, which made
+temperature 8 the 22nd to 24th epoch of one model. A higher temperature also meant
+more training, and the 2024 table cannot tell the two apart. The drop in accuracy as the
+temperature went up, and the collapse to one answer for every review from temperature 8 on,
+cannot be pinned on temperature.
 
-**Ethos**, multilabel version ([iamollas/ethos](https://huggingface.co/datasets/iamollas/ethos)).
-These are hate speech comments. The label used here is `violence`, whether a comment calls for
-violence or not. The `gender` and `race` columns are used to split the test set into groups for
-the fairness check.
+**There was no test number.** The script wrote the test result after the log file was already
+closed, so only validation numbers survived.
 
-## Method
+## What the rerun does
 
-There are three pieces of code.
+`distill.py` runs the whole study.
 
-**`src/Movie.py`, the distillation sweep.** This is the script that wrote
-`results/distilbert_kd_evaluation_info.txt` and all eleven plots. The live code is the last
-section of the file. The commented blocks above it are earlier experiments, kept as they were.
+1. It loads the same data as 2024, the 40,079 reviews in `production.csv` from
+   [arize-ai/movie_reviews_with_context_drift](https://huggingface.co/datasets/arize-ai/movie_reviews_with_context_drift).
+   Each input is the reviewer's age, their gender as a number, then the review, the same as
+   2024.
+2. It shuffles the reviews once with seed 42 and takes the first 3,000 for training and the next
+   2,000 for testing. The two sets never overlap, and no model sees the test set until it is
+   done training.
+3. It fine tunes the BERT teacher on the 3,000 training reviews for 2 epochs, scores it on the
+   test set, and saves its outputs on the training set.
+4. It trains a DistilBERT student with no teacher, as the baseline.
+5. For each temperature (1, 2, 4, 8 and 11) it trains a new DistilBERT student from the same
+   starting weights, using the same loss as 2024: half cross entropy with the true labels and
+   half KL divergence to the teacher's softened outputs, times the temperature squared.
 
-The teacher is BERT (`bert-base-uncased`) and the student is DistilBERT
-(`distilbert-base-uncased`), both with a two class head. The loss mixes two parts with equal
-weight, `alpha = 0.5`.
+Every student sees the same batches in the same order for 3 epochs, with AdamW at learning
+rate 5e-5, weight decay 0.01 and batch size 8, the 2024 settings. Reviews are cut at 256 tokens
+(2024 used 512) to fit the laptop. Then `plot.py` draws the chart above.
 
-1. Cross entropy between the student and the true labels.
-2. KL divergence between the student and the teacher, after both logits are divided by the
-   temperature T, multiplied by T squared.
-
-The script loops over T = 1 to 11. Each temperature trains for 3 epochs with AdamW, learning rate
-5e-5, weight decay 0.01, batch size 8. After every epoch it records train and validation loss,
-accuracy and weighted F1. That is 33 rows in total.
-
-**`notebooks/Movie_DistilBert.ipynb` and `notebooks/Ethos_DistilBert.ipynb`, the baselines and a
-fairness check.** These two notebooks fine tune DistilBERT directly on the labels, with no
-teacher, using the Hugging Face `Trainer`. Movie trains for 2 epochs and Ethos for 10, batch size
-4. Then a second cell loads the saved model and tests it on the Ethos test set, group by group
-(gender 0 and 1, race 0 and 1). It divides the logits by a temperature of -3, 1 or 3 and reports
-accuracy, F1, precision, recall and average confidence for each group.
+The subset is there because of the hardware. The rerun ran on a fanless MacBook Air M2 with
+8 GB of memory, and at the measured speed the full 28,055 review training set would have taken
+over five hours for the teacher alone.
 
 ## Results
 
-Every number below comes from `results/distilbert_kd_evaluation_info.txt` or from the saved
-outputs inside the two notebooks. All of them are validation numbers. There is no test number
-for the sweep (see the notes at the end).
+Test accuracy and weighted F1 on the same 2,000 held out reviews, in percent. Numbers come from
+`results/results.json`.
 
-### Distillation sweep, validation accuracy in percent
-
-| T | epoch 1 | epoch 2 | epoch 3 | best | F1 at best |
-|---|---|---|---|---|---|
-| 1 | 91.63 | 91.60 | 91.04 | 91.63 | 91.63 |
-| 2 | 88.69 | 89.90 | 89.68 | 89.90 | 89.88 |
-| 3 | 89.60 | 89.47 | 88.00 | 89.60 | 89.59 |
-| 4 | 88.92 | 88.22 | 87.81 | 88.92 | 88.92 |
-| 5 | 85.18 | 87.66 | 87.56 | 87.66 | 87.66 |
-| 6 | 85.04 | 86.70 | 86.86 | 86.86 | 86.86 |
-| 7 | 86.64 | 86.34 | 85.65 | 86.64 | 86.63 |
-| 8 | 85.83 | 86.31 | 49.50 | 86.31 | 86.31 |
-| 9 | 49.50 | 49.50 | 49.50 | 49.50 | 32.78 |
-| 10 | 49.50 | 49.50 | 49.50 | 49.50 | 32.78 |
-| 11 | 49.50 | 49.50 | 49.50 | 49.50 | 32.78 |
-
-The best accuracy drops at every step from T = 1 to T = 8. Ten rows in a row, from T = 8 epoch 3
-to the end, give the same validation accuracy, 0.49500998, and the same F1, 0.32780367. Train
-accuracy is stuck at 0.47897867 from T = 9 on. That F1 is exactly what you get when a model calls
-every example the same class and that class is 49.50 percent of the data. So the student stopped
-learning and fell back to one answer.
-
-### Baselines, DistilBERT fine tuned with no teacher
-
-| notebook | epochs | best validation accuracy | F1 at best |
-|---|---|---|---|
-| Movie | 2 | 92.76 (epoch 2) | 92.77 |
-| Ethos | 10 | 86.15 (epochs 2 and 4) | 86.20 and 85.96 |
-
-The Ethos model ends at 84.62 after epoch 10, while its validation loss climbs from 0.44 at
-epoch 2 to 1.12. It overfits on a small set.
-
-### Fairness check on the Ethos test set, accuracy per group
-
-| group | Ethos model, T = 1 | Ethos model, T = -3 | Movie model, T = 1 | Movie model, T = -3 |
+| model | temperature | test accuracy | test F1 | minutes to train |
 |---|---|---|---|---|
-| gender 0 | 0.94 | 0.06 | 0.61 | 0.39 |
-| gender 1 | 0.86 | 0.14 | 0.86 | 0.14 |
-| race 0 | 0.91 | 0.09 | 0.65 | 0.35 |
-| race 1 | 1.00 | 0.00 | 0.70 | 0.30 |
+| BERT teacher | | 88.10 | 88.09 | 35.8 |
+| DistilBERT, no teacher | | 87.15 | 87.04 | 9.6 |
+| DistilBERT student | 1 | 89.40 | 89.37 | 11.2 |
+| DistilBERT student | 2 | 89.15 | 89.14 | 10.5 |
+| DistilBERT student | 4 | 89.10 | 89.09 | 10.9 |
+| DistilBERT student | 8 | 88.20 | 88.21 | 11.3 |
+| DistilBERT student | 11 | 88.50 | 88.48 | 11.7 |
 
-T = 3 gives the same accuracy as T = 1 for every group, because dividing by a positive number
-never changes which class has the higher score. Only the average confidence drops, for example
-from 0.967 to 0.779 for gender 0 with the Ethos model. A negative temperature flips the ranking,
-so with two classes accuracy turns into exactly one minus the T = 1 value. The full tables with F1, precision and
-recall are in the notebook outputs.
+Every student that learned from the teacher scored higher than the student with no teacher. The
+best was temperature 1, at 89.40 percent against 87.15 for the baseline, a gain of 2.25 points.
+Accuracy slips a little at temperatures 8 and 11, but nothing collapses, and the weakest
+distilled student (temperature 8) still scored 88.20. The students at temperatures 1, 2 and 4
+also came out slightly ahead of the teacher itself, by 1.0 to 1.3 points, which is about the
+size of the noise below.
 
-## Plots
-
-`figures/` holds one plot per temperature, `DistilBert_KD_metrics_over_epochs_T1.png` to `T11`.
-Each plot shows loss, accuracy and F1 over the three epochs, train against validation.
-Temperature 8 is the one to look at. Accuracy and F1 hold for two epochs and then fall off a
-cliff in the third.
-
-![temperature 8](figures/DistilBert_KD_metrics_over_epochs_T8.png)
-
-## Notes before you trust the trend
-
-A second read of the code in 2026 turned up four problems. They change what the table can claim.
-
-**The teacher was never trained on the task.** `src/Movie.py` loads the teacher straight from
-`bert-base-uncased`. Its classification head starts random and the script never fine tunes it.
-So the soft labels the student learns from carry little real knowledge about movie reviews.
-
-**The temperatures share one student.** The student model and the optimizer are made once,
-before the loop. Temperature 2 starts from where temperature 1 ended, and so on. The collapse at
-T = 8 came in the 24th epoch of training for that one student. A higher temperature also means more training,
-so the table cannot separate the two. That explains why train accuracy keeps rising from 0.88 at
-the first epoch to above 0.98, while validation accuracy goes down.
-
-**No test number.** The last lines of `src/Movie.py` write the test result to the log file after
-the file is already closed. The results file ends without a test section.
-
-**The Movie notebook tests on Ethos.** Its second cell loads the movie review model and scores it
-on Ethos violence labels. That is a model trained on one task, checked on a different one.
-
-A clean rerun would fine tune the teacher first, make a fresh student for each temperature, and
-report test accuracy.
+**How far to trust this.** Each row is one run with one seed. With 2,000 test reviews, an
+accuracy near 89 percent has a 95 percent margin of about 1.4 points either way, so read gaps of
+about a point as noise. The 2.25 point gain at temperature 1 is clear of that, while the 1.05
+point gain at temperature 8 is not. The 2024 story, that higher temperatures wreck the student,
+does not hold up once the teacher is trained and every temperature gets its own fresh student.
+Training on the Mac GPU is not bit for bit repeatable, so a rerun can move the last digit.
 
 ## How to rerun
 
 ```
+python -m venv ~/.venvs/pure2024
+source ~/.venvs/pure2024/bin/activate
 pip install -r requirements.txt
+nice -n 15 python distill.py
+python plot.py
 ```
 
-Download the movie review CSV from the Hugging Face page above and save it next to the code as
-`arize-ai:movie_reviews_with_context_drift.csv`, the name the code expects. The fairness cells
-also need an `ethos_dataset.csv` with `text`, `gender`, `race` and `violence` columns, which you
-can export from the multilabel Ethos set. Then:
+`distill.py` downloads the two models and the data from Hugging Face on its first run, about
+800 MB. It uses the Apple GPU (MPS) when it can and the CPU otherwise. It saves no models, only
+`results/results.json`, which it updates after each model so a stopped run keeps what it
+finished. The whole run
+took 102.5 minutes on the M2 Air, 35.8 of them for the teacher.
 
-```
-python src/Movie.py                        # the sweep, writes the results file and 11 plots
-jupyter notebook notebooks/                # the two baseline notebooks
-```
+## The 2024 run, for the record
 
-The movie notebook trained for 8,711 seconds on CPU. The sweep saves a full model
-after every epoch, 33 in all, so leave plenty of disk space. Models, tokenizers, data and
-checkpoints are kept out of this repo by `.gitignore`.
-
-The code uses library calls from mid 2024 (`load_metric`, `evaluation_strategy`, AdamW from
-`transformers`). Newer versions removed them, which is why `requirements.txt` pins older ones.
+`original_2024/` holds the 2024 script, the two baseline notebooks, the eleven plots and the
+log, exactly as they were. Its numbers are validation numbers from the flawed setup above. Best
+validation accuracy went from 91.63 percent at temperature 1 down to 86.31 percent at
+temperature 8, and from the third epoch at temperature 8 onward the student called every review
+the same class and sat at 49.50 percent. The notebooks fine tune DistilBERT with no teacher
+(92.76 percent best validation accuracy on movie reviews, trained on about nine times the data
+the rerun used, so it does not compare with the 87.15 above) and run a fairness check on the Ethos
+hate speech data. One notebook scores the movie review model on Ethos labels, which is a model
+trained on one task checked on another. `original_2024/requirements.txt` pins the mid 2024
+library versions that code needs.

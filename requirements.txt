@@ -1,10 +1,8 @@
-# Pinned below the versions that removed load_metric, evaluation_strategy and transformers.AdamW
-torch
-transformers>=4.40,<4.45
-datasets>=2.19,<3.0
-accelerate
-scikit-learn
-pandas
-matplotlib
-tqdm
-notebook
+# Versions used for the 2026 rerun
+torch==2.15.0
+transformers==4.56.1
+huggingface_hub==0.34.4
+pandas==2.3.2
+scikit-learn==1.7.1
+matplotlib==3.10.9
+numpy==2.5.1

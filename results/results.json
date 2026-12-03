@@ -1,0 +1,58 @@
+{
+  "settings": {
+    "seed": 42,
+    "train_size": 3000,
+    "test_size": 2000,
+    "max_tokens": 256,
+    "batch_size": 8,
+    "learning_rate": 5e-05,
+    "weight_decay": 0.01,
+    "teacher_epochs": 2,
+    "student_epochs": 3,
+    "alpha": 0.5,
+    "device": "mps"
+  },
+  "teacher": {
+    "accuracy": 88.1,
+    "f1": 88.09,
+    "minutes": 35.8
+  },
+  "baseline": {
+    "accuracy": 87.15,
+    "f1": 87.04,
+    "minutes": 9.6
+  },
+  "students": [
+    {
+      "temperature": 1,
+      "accuracy": 89.4,
+      "f1": 89.37,
+      "minutes": 11.2
+    },
+    {
+      "temperature": 2,
+      "accuracy": 89.15,
+      "f1": 89.14,
+      "minutes": 10.5
+    },
+    {
+      "temperature": 4,
+      "accuracy": 89.1,
+      "f1": 89.09,
+      "minutes": 10.9
+    },
+    {
+      "temperature": 8,
+      "accuracy": 88.2,
+      "f1": 88.21,
+      "minutes": 11.3
+    },
+    {
+      "temperature": 11,
+      "accuracy": 88.5,
+      "f1": 88.48,
+      "minutes": 11.7
+    }
+  ],
+  "total_minutes": 102.5
+}
