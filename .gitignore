@@ -1,0 +1,24 @@
+# models, tokenizers and checkpoints
+saved_model_*/
+saved_tokenizer_*/
+DistilBert_KD_Model_*/
+DistilBert_KD_Tokenizer_*/
+Movie_DistilBert_*/
+Movie_Bert_*/
+results/checkpoint-*/
+checkpoint-*/
+logs/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# data
+*.csv
+data/
+
+# python and notebooks
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

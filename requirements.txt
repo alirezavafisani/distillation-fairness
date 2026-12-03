@@ -1,0 +1,10 @@
+# Pinned below the versions that removed load_metric, evaluation_strategy and transformers.AdamW
+torch
+transformers>=4.40,<4.45
+datasets>=2.19,<3.0
+accelerate
+scikit-learn
+pandas
+matplotlib
+tqdm
+notebook

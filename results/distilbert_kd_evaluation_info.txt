@@ -1,0 +1,136 @@
+Evaluation Results for Each Temperature (DistilBERT + Knowledge Distillation)
+==================================================
+
+Temperature: 1, Epoch: 1
+Train Loss: 0.2725294971527533, Train Accuracy: 0.878986983823346, Train F1: 0.8790120423986153
+Validation Loss: 0.4040485512383446, Validation Accuracy: 0.9162924151696606, Validation F1: 0.9162882965261895
+--------------------------------------------------
+Temperature: 1, Epoch: 2
+Train Loss: 0.2530307220375625, Train Accuracy: 0.933546804175157, Train F1: 0.933571524981399
+Validation Loss: 0.3771647429930236, Validation Accuracy: 0.9160429141716567, Validation F1: 0.9160351131309565
+--------------------------------------------------
+Temperature: 1, Epoch: 3
+Train Loss: 0.24388863688616141, Train Accuracy: 0.957458310808001, Train F1: 0.9574679807725596
+Validation Loss: 0.38807936531757403, Validation Accuracy: 0.9104291417165669, Validation F1: 0.9103340816770545
+--------------------------------------------------
+Temperature: 2, Epoch: 1
+Train Loss: 0.24267507392072868, Train Accuracy: 0.9692685158231796, Train F1: 0.9692740823689122
+Validation Loss: 0.4192532180788036, Validation Accuracy: 0.8868512974051896, Validation F1: 0.8860405578866002
+--------------------------------------------------
+Temperature: 2, Epoch: 2
+Train Loss: 0.24091704780172682, Train Accuracy: 0.9743834989811619, Train F1: 0.974386030665422
+Validation Loss: 0.40054582856491416, Validation Accuracy: 0.8989520958083832, Validation F1: 0.8987891931940682
+--------------------------------------------------
+Temperature: 2, Epoch: 3
+Train Loss: 0.23908626013550058, Train Accuracy: 0.9783340957291969, Train F1: 0.9783375443080473
+Validation Loss: 0.39794354621105327, Validation Accuracy: 0.8968313373253493, Validation F1: 0.8967972908613935
+--------------------------------------------------
+Temperature: 3, Epoch: 1
+Train Loss: 0.23836208414967983, Train Accuracy: 0.9812866469829916, Train F1: 0.9812905031173744
+Validation Loss: 0.41059109277116085, Validation Accuracy: 0.8959580838323353, Validation F1: 0.8958734267321637
+--------------------------------------------------
+Temperature: 3, Epoch: 2
+Train Loss: 0.2378225542768509, Train Accuracy: 0.9831995675136191, Train F1: 0.9832012279039455
+Validation Loss: 0.41611393796886037, Validation Accuracy: 0.8947105788423154, Validation F1: 0.894709425276407
+--------------------------------------------------
+Temperature: 3, Epoch: 3
+Train Loss: 0.2388702021962551, Train Accuracy: 0.9802886014887512, Train F1: 0.9802918214788722
+Validation Loss: 0.42092418587374353, Validation Accuracy: 0.8799900199600799, Validation F1: 0.8797396606764323
+--------------------------------------------------
+Temperature: 4, Epoch: 1
+Train Loss: 0.23675435455299107, Train Accuracy: 0.9861937039963405, Train F1: 0.9861956859570602
+Validation Loss: 0.41785562213904365, Validation Accuracy: 0.8892215568862275, Validation F1: 0.8891914787560602
+--------------------------------------------------
+Temperature: 4, Epoch: 2
+Train Loss: 0.23740833559515312, Train Accuracy: 0.9846134652971265, Train F1: 0.9846160214628925
+Validation Loss: 0.42428074024632545, Validation Accuracy: 0.8822355289421158, Validation F1: 0.8822236157231924
+--------------------------------------------------
+Temperature: 4, Epoch: 3
+Train Loss: 0.23685915450393877, Train Accuracy: 0.9854451698756602, Train F1: 0.9854472173101322
+Validation Loss: 0.4438452442992709, Validation Accuracy: 0.8781187624750499, Validation F1: 0.878110551054847
+--------------------------------------------------
+Temperature: 5, Epoch: 1
+Train Loss: 0.2386884899067625, Train Accuracy: 0.9824926186218655, Train F1: 0.9824944831825224
+Validation Loss: 0.467109148061561, Validation Accuracy: 0.8517964071856288, Validation F1: 0.85059579600504
+--------------------------------------------------
+Temperature: 5, Epoch: 2
+Train Loss: 0.23648461427338824, Train Accuracy: 0.9875244313219944, Train F1: 0.9875250261294746
+Validation Loss: 0.42713078343404265, Validation Accuracy: 0.8766217564870259, Validation F1: 0.8766109533145018
+--------------------------------------------------
+Temperature: 5, Epoch: 3
+Train Loss: 0.29343863441816426, Train Accuracy: 0.7691188089990435, Train F1: 0.7614168463548119
+Validation Loss: 0.43334768782416266, Validation Accuracy: 0.87562375249501, Validation F1: 0.8756196463748606
+--------------------------------------------------
+Temperature: 6, Epoch: 1
+Train Loss: 0.23961292356450956, Train Accuracy: 0.9807460390069447, Train F1: 0.980749680747391
+Validation Loss: 0.4636275377013012, Validation Accuracy: 0.8504241516966068, Validation F1: 0.8493090402025171
+--------------------------------------------------
+Temperature: 6, Epoch: 2
+Train Loss: 0.24648415096505674, Train Accuracy: 0.9625732939659832, Train F1: 0.9625838828821383
+Validation Loss: 0.43736955130885463, Validation Accuracy: 0.8670159680638723, Validation F1: 0.8669832038047905
+--------------------------------------------------
+Temperature: 6, Epoch: 3
+Train Loss: 0.2381196158305455, Train Accuracy: 0.9838233459475194, Train F1: 0.983825068783851
+Validation Loss: 0.4458628132374225, Validation Accuracy: 0.8686377245508982, Validation F1: 0.868595601108394
+--------------------------------------------------
+Temperature: 7, Epoch: 1
+Train Loss: 0.24322945921522574, Train Accuracy: 0.9699338794860066, Train F1: 0.969938238828109
+Validation Loss: 0.4315529131812012, Validation Accuracy: 0.8663922155688623, Validation F1: 0.8662665385688754
+--------------------------------------------------
+Temperature: 7, Epoch: 2
+Train Loss: 0.2396468387015724, Train Accuracy: 0.9797479935127043, Train F1: 0.9797510455929745
+Validation Loss: 0.4481500368751214, Validation Accuracy: 0.8633982035928144, Validation F1: 0.8634012458758324
+--------------------------------------------------
+Temperature: 7, Epoch: 3
+Train Loss: 0.24948465796367217, Train Accuracy: 0.9596207427121887, Train F1: 0.9596297229630321
+Validation Loss: 0.45237390262756993, Validation Accuracy: 0.8565369261477046, Validation F1: 0.8564564399123892
+--------------------------------------------------
+Temperature: 8, Epoch: 1
+Train Loss: 0.2406584084955994, Train Accuracy: 0.9775023911506633, Train F1: 0.9775072265966601
+Validation Loss: 0.4482618331641494, Validation Accuracy: 0.8582834331337326, Validation F1: 0.8581468088835491
+--------------------------------------------------
+Temperature: 8, Epoch: 2
+Train Loss: 0.23845151222929983, Train Accuracy: 0.9837817607185928, Train F1: 0.9837826408246111
+Validation Loss: 0.43974680114470555, Validation Accuracy: 0.8631487025948104, Validation F1: 0.8631431109789021
+--------------------------------------------------
+Temperature: 8, Epoch: 3
+Train Loss: 0.29390486139439775, Train Accuracy: 0.7490747286563813, Train F1: 0.7368811227712249
+Validation Loss: 0.7051886082171442, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 9, Epoch: 1
+Train Loss: 0.3607788352929031, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.7050549860248071, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 9, Epoch: 2
+Train Loss: 0.3608677780735279, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.6998460204777366, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 9, Epoch: 3
+Train Loss: 0.36071435671921814, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.6994610487700936, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 10, Epoch: 1
+Train Loss: 0.36081873185818625, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.6994974163478006, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 10, Epoch: 2
+Train Loss: 0.3607481124297191, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.7038417672087809, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 10, Epoch: 3
+Train Loss: 0.3608217260398154, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.7016954585582672, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 11, Epoch: 1
+Train Loss: 0.3607720888838797, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.7023991624752205, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 11, Epoch: 2
+Train Loss: 0.3608693544438737, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.7038292140066029, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+Temperature: 11, Epoch: 3
+Train Loss: 0.36075810688539733, Train Accuracy: 0.4789786667775606, Train F1: 0.3102418829716825
+Validation Loss: 0.701556319724062, Validation Accuracy: 0.49500998003992014, Validation F1: 0.3278036716953276
+--------------------------------------------------
+==================================================
