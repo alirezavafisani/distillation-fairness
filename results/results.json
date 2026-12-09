@@ -3,7 +3,7 @@
     "seed": 42,
     "train_size": 3000,
     "test_size": 2000,
-    "max_tokens": 256,
+    "max_tokens": 128,
     "batch_size": 8,
     "learning_rate": 5e-05,
     "weight_decay": 0.01,
@@ -13,46 +13,52 @@
     "device": "mps"
   },
   "teacher": {
-    "accuracy": 88.1,
-    "f1": 88.09,
-    "minutes": 35.8
+    "accuracy": 86.25,
+    "f1": 86.26,
+    "dpd": 0.01,
+    "eod": 3.06,
+    "minutes": 8.7
   },
   "baseline": {
-    "accuracy": 87.15,
-    "f1": 87.04,
-    "minutes": 9.6
+    "accuracy": 82.85,
+    "f1": 82.83,
+    "dpd": 2.88,
+    "eod": 2.16,
+    "minutes": 7.1
   },
   "students": [
     {
       "temperature": 1,
-      "accuracy": 89.4,
-      "f1": 89.37,
-      "minutes": 11.2
+      "accuracy": 84.85,
+      "f1": 84.85,
+      "dpd": 2.53,
+      "eod": 1.98,
+      "minutes": 5.9
     },
     {
       "temperature": 2,
-      "accuracy": 89.15,
-      "f1": 89.14,
-      "minutes": 10.5
+      "accuracy": 84.7,
+      "f1": 84.7,
+      "dpd": 1.77,
+      "eod": 1.34,
+      "minutes": 6.1
     },
     {
       "temperature": 4,
-      "accuracy": 89.1,
-      "f1": 89.09,
-      "minutes": 10.9
+      "accuracy": 84.5,
+      "f1": 84.51,
+      "dpd": 1.9,
+      "eod": 2.37,
+      "minutes": 5.5
     },
     {
-      "temperature": 8,
-      "accuracy": 88.2,
-      "f1": 88.21,
-      "minutes": 11.3
-    },
-    {
-      "temperature": 11,
-      "accuracy": 88.5,
-      "f1": 88.48,
-      "minutes": 11.7
+      "temperature": 10,
+      "accuracy": 85.2,
+      "f1": 85.21,
+      "dpd": 0.69,
+      "eod": 2.19,
+      "minutes": 5.1
     }
   ],
-  "total_minutes": 102.5
+  "minutes_this_run": 39.5
 }

@@ -1,4 +1,5 @@
 import json
+import os
 import random
 import time
 
@@ -10,17 +11,21 @@ from huggingface_hub import hf_hub_download
 from sklearn.metrics import accuracy_score, f1_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
+from fairness import dpd, eod
+
 SEED = 42
 TRAIN_SIZE = 3000
 TEST_SIZE = 2000
-MAX_LEN = 256
+MAX_LEN = 128
 BATCH = 8
 LR = 5e-5
 WEIGHT_DECAY = 0.01
 TEACHER_EPOCHS = 2
 STUDENT_EPOCHS = 3
 ALPHA = 0.5
-TEMPERATURES = [1, 2, 4, 8, 11]
+TEMPERATURES = [1, 2, 4, 10]
+RESULTS = "results/results.json"
+LOGITS = "results/teacher_logits.pt"
 
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
@@ -96,14 +101,19 @@ def predict(model, ids, mask):
     return torch.cat(out)
 
 
-def score(model, ids, mask, labels):
-    preds = predict(model, ids, mask).argmax(dim=1)
+def score(model, ids, mask, labels, gender):
+    preds = predict(model, ids, mask).argmax(dim=1).numpy()
+    labels = labels.numpy()
+    # Fairness between female and male reviewers. "other" has too few test reviews to measure.
+    two = np.isin(gender, ["female", "male"])
     return {"accuracy": round(accuracy_score(labels, preds) * 100, 2),
-            "f1": round(f1_score(labels, preds, average="weighted") * 100, 2)}
+            "f1": round(f1_score(labels, preds, average="weighted") * 100, 2),
+            "dpd": dpd(preds[two], gender[two]),
+            "eod": eod(labels[two], preds[two], gender[two])}
 
 
 def save(results):
-    with open("results/results.json", "w") as f:
+    with open(RESULTS, "w") as f:
         json.dump(results, f, indent=2)
 
 
@@ -113,56 +123,66 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")  # DistilBERT uses the same vocabulary
     train_ids, train_mask, train_y = tokenize(tokenizer, train_df)
     test_ids, test_mask, test_y = tokenize(tokenizer, test_df)
+    test_gender = test_df["gender"].values
 
-    results = {
-        "settings": {"seed": SEED, "train_size": TRAIN_SIZE, "test_size": TEST_SIZE,
-                     "max_tokens": MAX_LEN, "batch_size": BATCH, "learning_rate": LR,
-                     "weight_decay": WEIGHT_DECAY, "teacher_epochs": TEACHER_EPOCHS,
-                     "student_epochs": STUDENT_EPOCHS, "alpha": ALPHA, "device": str(device)},
-        "teacher": None, "baseline": None, "students": [],
-    }
+    settings = {"seed": SEED, "train_size": TRAIN_SIZE, "test_size": TEST_SIZE,
+                "max_tokens": MAX_LEN, "batch_size": BATCH, "learning_rate": LR,
+                "weight_decay": WEIGHT_DECAY, "teacher_epochs": TEACHER_EPOCHS,
+                "student_epochs": STUDENT_EPOCHS, "alpha": ALPHA, "device": str(device)}
+    results = {"settings": settings, "teacher": None, "baseline": None, "students": []}
+
+    # A stopped run picks up where it left off, if the settings did not change.
+    if os.path.exists(LOGITS) and os.path.exists(RESULTS):
+        with open(RESULTS) as f:
+            saved = json.load(f)
+        if saved["settings"] == settings:
+            results = saved
 
     # 1. Fine tune the teacher on the labels, then keep its outputs on the training set.
-    print("teacher: BERT", flush=True)
-    t0 = time.time()
-    teacher = new_model("bert-base-uncased")
-    train(teacher, train_ids, train_mask, train_y, TEACHER_EPOCHS)
-    results["teacher"] = score(teacher, test_ids, test_mask, test_y)
-    results["teacher"]["minutes"] = round((time.time() - t0) / 60, 1)
-    teacher_logits = predict(teacher, train_ids, train_mask)
-    print("  test", results["teacher"], flush=True)
-    del teacher
-    if device.type == "mps":
-        torch.mps.empty_cache()
-    save(results)
+    if results["teacher"] is None:
+        print("teacher: BERT", flush=True)
+        t0 = time.time()
+        teacher = new_model("bert-base-uncased")
+        train(teacher, train_ids, train_mask, train_y, TEACHER_EPOCHS)
+        results["teacher"] = score(teacher, test_ids, test_mask, test_y, test_gender)
+        results["teacher"]["minutes"] = round((time.time() - t0) / 60, 1)
+        torch.save(predict(teacher, train_ids, train_mask), LOGITS)
+        print("  test", results["teacher"], flush=True)
+        del teacher
+        if device.type == "mps":
+            torch.mps.empty_cache()
+        save(results)
+    teacher_logits = torch.load(LOGITS)
 
     # 2. A student with no teacher, to compare against.
-    print("baseline: DistilBERT, no teacher", flush=True)
-    t0 = time.time()
-    student = new_model("distilbert-base-uncased")
-    train(student, train_ids, train_mask, train_y, STUDENT_EPOCHS)
-    results["baseline"] = score(student, test_ids, test_mask, test_y)
-    results["baseline"]["minutes"] = round((time.time() - t0) / 60, 1)
-    print("  test", results["baseline"], flush=True)
-    del student
-    save(results)
+    if results["baseline"] is None:
+        print("baseline: DistilBERT, no teacher", flush=True)
+        t0 = time.time()
+        student = new_model("distilbert-base-uncased")
+        train(student, train_ids, train_mask, train_y, STUDENT_EPOCHS)
+        results["baseline"] = score(student, test_ids, test_mask, test_y, test_gender)
+        results["baseline"]["minutes"] = round((time.time() - t0) / 60, 1)
+        print("  test", results["baseline"], flush=True)
+        del student
+        save(results)
 
     # 3. A fresh student for every temperature.
-    for t in TEMPERATURES:
+    done = [row["temperature"] for row in results["students"]]
+    for t in [t for t in TEMPERATURES if t not in done]:
         print(f"student: DistilBERT, temperature {t}", flush=True)
         t0 = time.time()
         student = new_model("distilbert-base-uncased")
         train(student, train_ids, train_mask, train_y, STUDENT_EPOCHS, teacher_logits, t)
-        row = {"temperature": t, **score(student, test_ids, test_mask, test_y)}
+        row = {"temperature": t, **score(student, test_ids, test_mask, test_y, test_gender)}
         row["minutes"] = round((time.time() - t0) / 60, 1)
         results["students"].append(row)
         print("  test", row, flush=True)
         del student
         save(results)
 
-    results["total_minutes"] = round((time.time() - start) / 60, 1)
+    results["minutes_this_run"] = round((time.time() - start) / 60, 1)
     save(results)
-    print(f"done in {results['total_minutes']} minutes")
+    print(f"done in {results['minutes_this_run']} minutes")
 
 
 if __name__ == "__main__":
